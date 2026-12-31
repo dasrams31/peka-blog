@@ -930,7 +930,7 @@ def index():
 <h1>Sinyal AI,<br>dikutip <span style="color:#e85d00">peka</span>.</h1>
 <p class="lead">Arsip setiap postingan Peka AI: info AI terbaru, tools, project, dan info bansos. Sama dengan yang tayang di Instagram dan Threads. Di sini versi lengkapnya, plus kolom komentar.</p>
 </div>
-<img class="hero-character" src="/static/character-hug-anime-2027-v1.png?v=20261231" alt="Karakter anime Peka meluk logo">
+<img class="hero-character" src="/static/character-hug-anime-2027-v1.png?v=20261231c" alt="Karakter anime dewasa tinggi Peka, rok panjang krem, meluk maskot P">
 </section>
 <section class="block">{search}{frow}
 <p class="mono muted" style="margin:10px 0 8px">{html.escape(nline)}</p>
