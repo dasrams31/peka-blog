@@ -124,7 +124,7 @@ textarea{min-height:120px;resize:vertical}
 .featured:hover .ptitle{text-decoration:underline;text-underline-offset:4px}
 .featured .ptitle{font-size:2rem}
 .featured img{width:100%;aspect-ratio:16/10;object-fit:cover;border:1px solid var(--line);border-radius:var(--radius);background:#fff}
-.tagfilter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.tagfilter{display:flex;flex-wrap:nowrap;gap:8px;margin-bottom:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}.tagfilter .tag{white-space:nowrap;flex:0 0 auto}.tagmore{position:relative;flex:0 0 auto}.tagmore summary{list-style:none;cursor:pointer}.tagmore summary::-webkit-details-marker{display:none}.tagmenu{position:absolute;right:0;top:calc(100% + 6px);z-index:20;display:flex;flex-wrap:wrap;gap:8px;width:min(420px,80vw);padding:12px;background:#fff;border:1px solid var(--fg);border-radius:var(--radius);box-shadow:0 12px 30px rgba(0,0,0,.18)}
 @media(max-width:680px){
   .featured{grid-template-columns:1fr;gap:14px}
   .featured .ptitle{font-size:1.6rem}
@@ -177,6 +177,17 @@ textarea{min-height:120px;resize:vertical}
 :root[data-theme="dark"] .body code{background:#26261f}
 :root[data-theme="dark"] .pthumb,:root[data-theme="dark"] .cover,:root[data-theme="dark"] .slider,:root[data-theme="dark"] .featured img{background:#1b1b19}
 :root[data-theme="dark"] .brand .logo{background:#f3f3f0}
+
+/* Anime card 2027 hero */
+.hero-anime{background:#ffd030;overflow:hidden;min-height:420px;display:flex;align-items:center;padding-top:48px;padding-bottom:0}
+.hero-anime::before{content:"";position:absolute;right:-120px;bottom:-220px;width:560px;height:560px;background:#fff7e0;border-radius:50%}
+.hero-anime::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(0,0,0,.14) 1.5px,transparent 1.6px);background-size:26px 26px;pointer-events:none}
+.hero-copy{position:relative;z-index:2;max-width:62%;padding-bottom:48px}
+.hero-copy h1{font-weight:800}
+.hero-copy .lead{color:#222}
+.hero-character{position:absolute;right:0;bottom:0;z-index:1;height:min(460px,100%);width:auto;max-width:38%;object-fit:contain;object-position:bottom right}
+.nav{background:#ffd030}
+@media(max-width:680px){.hero-anime{min-height:340px}.hero-copy{max-width:64%}.hero-character{max-width:42%}}
 """
 
 def db():
@@ -859,10 +870,21 @@ def index():
 
         shown = [p for p in shown if _hit(p)]
 
-    frow = '<div class="tagfilter"><span class="mono muted" style="align-self:center">topik:</span>'
+    counts = {}
+    for p in posts:
+        for t in post_tags(p):
+            counts[t] = counts.get(t, 0) + 1
+    popular = sorted(tags, key=lambda t: (-counts.get(t, 0), t.lower()))[:8]
+    if active and active not in popular:
+        popular = popular[:7] + [active]
+    rest_tags = [t for t in tags if t not in popular]
+    frow = '<div class="tagfilter"><span class="mono muted" style="align-self:center;flex:0 0 auto">topik:</span>'
     frow += f'<a class="tag{" ghost" if active else ""}" href="/">Semua</a>'
-    for t in tags:
+    for t in popular:
         frow += f'<a class="tag{" ghost" if t != active else ""}" href="/?tag={quote(t)}">{html.escape(t)}</a>'
+    if rest_tags:
+        menu = "".join(f'<a class="tag ghost" href="/?tag={quote(t)}">{html.escape(t)}</a>' for t in rest_tags)
+        frow += f'<details class="tagmore"><summary class="tag ghost">Semua topik +{len(rest_tags)}</summary><div class="tagmenu">{menu}</div></details>'
     frow += "</div>"
 
     feat = ""
@@ -902,10 +924,13 @@ def index():
               f'<input type="search" name="q" value="{html.escape(q)}" '
               f'placeholder="Cari tulisan, topik, atau kata kunci..." aria-label="Cari tulisan">'
               f'<button class="btn" type="submit">Cari</button></form>')
-    body = f"""<section class="block">
+    body = f"""<section class="block hero-anime">
+<div class="hero-copy">
 <p class="mono eyebrow"><span class="tick"></span><span>peka.ai.id / blog</span></p>
-<h1>Sinyal AI,<br>dikutip <span style="background:var(--accent);padding:0 .1em">peka</span>.</h1>
+<h1>Sinyal AI,<br>dikutip <span style="color:#e85d00">peka</span>.</h1>
 <p class="lead">Arsip setiap postingan Peka AI: info AI terbaru, tools, project, dan info bansos. Sama dengan yang tayang di Instagram dan Threads. Di sini versi lengkapnya, plus kolom komentar.</p>
+</div>
+<img class="hero-character" src="/static/character-hug-anime-2027-v1.png?v=20261231" alt="Karakter anime Peka meluk logo">
 </section>
 <section class="block">{search}{frow}
 <p class="mono muted" style="margin:10px 0 8px">{html.escape(nline)}</p>
